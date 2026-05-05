@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Lịch sử phân tích - ReviewAI{% endblock %}
+
+{% block extra_styles %}
+.history-header { margin-bottom: 2rem; }
+.history-header h2 { font-size: 1.75rem; font-weight: 800; margin-bottom: 0.5rem; }
+.history-header p { color: var(--text-secondary); }
+
+.history-table-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+.data-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.875rem;
+}
+.data-table th {
+    background: var(--bg-secondary);
+    padding: 1rem 1.25rem;
+    text-align: left; font-weight: 700;
+    font-size: 0.75rem; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--text-muted);
+    white-space: nowrap;
+}
+.data-table td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary); vertical-align: middle;
+}
+.data-table tr:hover td { background: var(--bg-card-hover); }
+.data-table tr:last-child td { border-bottom: none; }
+
+.filename-cell { font-weight: 700; color: var(--text-primary); }
+.count-badge {
+    display: inline-flex; align-items: center;
+    background: var(--accent-glow);
+    color: var(--accent-light);
+    border-radius: 6px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.78rem; font-weight: 600;
+}
+.action-row { display: flex; gap: 0.5rem; }
+
+.empty-state {
+    text-align: center;
+    padding: 5rem 2rem;
+}
+.empty-icon { font-size: 4rem; margin-bottom: 1rem; }
+.empty-state h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; }
+.empty-state p  { color: var(--text-secondary); margin-bottom: 1.5rem; }
+{% endblock %}
+
+{% block content %}
+<div class="history-header">
+    <h2>📋 Lịch sử phân tích</h2>
+    <p>Xem lại tất cả các lần phân tích trước đây</p>
+</div>
+
+{% if results %}
+<div class="history-table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Tên file</th>
+                <th>Số đánh giá</th>
+                <th>Thời gian</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in results %}
+            <tr>
+                <td style="color:var(--text-muted)">{{ forloop.counter }}</td>
+                <td class="filename-cell">📄 {{ r.original_filename }}</td>
+                <td><span class="count-badge">{{ r.total_reviews }} reviews</span></td>
+                <td>{{ r.uploaded_at|date:"d/m/Y H:i" }}</td>
+                <td>
+                    <div class="action-row">
+                        <a href="/dashboard/{{ r.id }}/" class="btn btn-ghost" style="font-size:0.8rem;padding:0.4rem 0.75rem">📊 Dashboard</a>
+                        <a href="/download/{{ r.id }}/" class="btn btn-success" style="font-size:0.8rem;padding:0.4rem 0.75rem">⬇️ Tải về</a>
+                        <a href="/delete/{{ r.id }}/" class="btn btn-danger" style="font-size:0.8rem;padding:0.4rem 0.75rem"
+                           onclick="return confirm('Xóa kết quả này?')">🗑️</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>Chưa có phân tích nào</h3>
+    <p>Upload file CSV hoặc Excel để bắt đầu phân tích đánh giá khách hàng</p>
+    <a href="/" class="btn btn-primary">🚀 Bắt đầu ngay</a>
+</div>
+{% endif %}
+{% endblock %}

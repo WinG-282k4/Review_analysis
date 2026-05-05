@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - {{ result.original_filename }}{% endblock %}
+
+{% block extra_styles %}
+/* Page header */
+.page-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+.page-header-left h2 {
+    font-size: 1.5rem; font-weight: 800;
+    margin-bottom: 0.35rem;
+}
+.page-header-left .meta {
+    color: var(--text-secondary); font-size: 0.875rem;
+    display: flex; gap: 1.5rem; flex-wrap: wrap;
+}
+.meta-item { display: flex; align-items: center; gap: 0.35rem; }
+
+.btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+/* Stat summary row */
+.stat-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    text-align: center;
+    transition: all 0.3s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.stat-value {
+    font-size: 2.25rem; font-weight: 800;
+    line-height: 1; margin-bottom: 0.25rem;
+}
+.stat-label { font-size: 0.78rem; color: var(--text-secondary); font-weight: 500; }
+
+/* Charts grid */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.chart-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+}
+.chart-header {
+    display: flex; align-items: center; gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+.chart-icon { font-size: 1.25rem; }
+.chart-title { font-size: 0.95rem; font-weight: 700; }
+.chart-wrapper { position: relative; height: 220px; }
+
+/* Legend */
+.legend {
+    display: flex; flex-direction: column; gap: 0.5rem;
+    margin-top: 1rem;
+}
+.legend-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+}
+.legend-item-left { display: flex; align-items: center; gap: 0.5rem; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.legend-name { font-weight: 500; }
+.legend-right { display: flex; align-items: center; gap: 0.75rem; }
+.legend-count { font-weight: 700; }
+.legend-pct { color: var(--text-muted); font-size: 0.75rem; }
+
+.li-positive { background: var(--positive-bg); }
+.li-neutral  { background: var(--neutral-bg); }
+.li-negative { background: var(--negative-bg); }
+.li-na       { background: var(--na-bg); }
+
+/* Bar progress */
+.bar-chart {
+    margin-top: 1rem;
+    display: flex; flex-direction: column; gap: 0.75rem;
+}
+.bar-row { display: flex; flex-direction: column; gap: 0.3rem; }
+.bar-label-row {
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem; font-weight: 600;
+}
+.bar-track {
+    height: 8px; background: var(--bg-secondary);
+    border-radius: 99px; overflow: hidden;
+}
+.bar-fill {
+    height: 100%; border-radius: 99px;
+    transition: width 1s ease;
+}
+
+/* Preview table */
+.table-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+.table-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+}
+.table-title { font-weight: 700; font-size: 0.95rem; }
+.table-sub { color: var(--text-muted); font-size: 0.8rem; }
+
+.data-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.825rem;
+}
+.data-table th {
+    background: var(--bg-secondary);
+    padding: 0.875rem 1.25rem;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.data-table td {
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+}
+.data-table tr:hover td { background: var(--bg-card-hover); }
+.data-table tr:last-child td { border-bottom: none; }
+.content-cell { max-width: 400px; line-height: 1.6; }
+
+@media (max-width: 1100px) {
+    .charts-grid { grid-template-columns: 1fr; }
+    .stat-summary { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .stat-summary { grid-template-columns: 1fr 1fr; }
+}
+{% endblock %}
+
+{% block content %}
+<!-- Page header -->
+<div class="page-header">
+    <div class="page-header-left">
+        <h2>📊 {{ result.original_filename }}</h2>
+        <div class="meta">
+            <span class="meta-item">📅 {{ result.uploaded_at|date:"d/m/Y H:i" }}</span>
+            <span class="meta-item">💬 {{ result.total_reviews }} đánh giá</span>
+        </div>
+    </div>
+    <div class="btn-row">
+        <a href="/download/{{ result.id }}/" class="btn btn-success">⬇️ Tải file kết quả</a>
+        <a href="/" class="btn btn-ghost">➕ Phân tích mới</a>
+    </div>
+</div>
+
+<!-- Summary stats -->
+<div class="stat-summary">
+    <div class="stat-card">
+        <div class="stat-value" style="color: var(--accent-light)">{{ result.total_reviews }}</div>
+        <div class="stat-label">💬 Tổng đánh giá</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" style="color: var(--positive)">{{ quality_stats.counts.positive }}</div>
+        <div class="stat-label">⭐ Hài lòng chất lượng</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" style="color: var(--neutral)">{{ package_stats.counts.positive }}</div>
+        <div class="stat-label">📦 Hài lòng đóng gói</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" style="color: var(--accent-light)">{{ shipping_stats.counts.positive }}</div>
+        <div class="stat-label">🚚 Hài lòng giao hàng</div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-grid">
+    <!-- Quality chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <span class="chart-icon">⭐</span>
+            <div>
+                <div class="chart-title">Chất lượng sản phẩm</div>
+            </div>
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="qualityChart"></canvas>
+        </div>
+        <div class="legend">
+            <div class="legend-item li-positive">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--positive)"></div><span class="legend-name">Tích cực</span></div>
+                <div class="legend-right"><span class="legend-count">{{ quality_stats.counts.positive }}</span><span class="legend-pct">{{ quality_stats.percentages.positive }}%</span></div>
+            </div>
+            <div class="legend-item li-neutral">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--neutral)"></div><span class="legend-name">Trung lập</span></div>
+                <div class="legend-right"><span class="legend-count">{{ quality_stats.counts.neutral }}</span><span class="legend-pct">{{ quality_stats.percentages.neutral }}%</span></div>
+            </div>
+            <div class="legend-item li-negative">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--negative)"></div><span class="legend-name">Tiêu cực</span></div>
+                <div class="legend-right"><span class="legend-count">{{ quality_stats.counts.negative }}</span><span class="legend-pct">{{ quality_stats.percentages.negative }}%</span></div>
+            </div>
+            <div class="legend-item li-na">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--na)"></div><span class="legend-name">Không đề cập</span></div>
+                <div class="legend-right"><span class="legend-count">{{ quality_stats.counts.na }}</span><span class="legend-pct">{{ quality_stats.percentages.na }}%</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Package chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <span class="chart-icon">📦</span>
+            <div>
+                <div class="chart-title">Đóng gói</div>
+            </div>
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="packageChart"></canvas>
+        </div>
+        <div class="legend">
+            <div class="legend-item li-positive">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--positive)"></div><span class="legend-name">Tích cực</span></div>
+                <div class="legend-right"><span class="legend-count">{{ package_stats.counts.positive }}</span><span class="legend-pct">{{ package_stats.percentages.positive }}%</span></div>
+            </div>
+            <div class="legend-item li-neutral">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--neutral)"></div><span class="legend-name">Trung lập</span></div>
+                <div class="legend-right"><span class="legend-count">{{ package_stats.counts.neutral }}</span><span class="legend-pct">{{ package_stats.percentages.neutral }}%</span></div>
+            </div>
+            <div class="legend-item li-negative">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--negative)"></div><span class="legend-name">Tiêu cực</span></div>
+                <div class="legend-right"><span class="legend-count">{{ package_stats.counts.negative }}</span><span class="legend-pct">{{ package_stats.percentages.negative }}%</span></div>
+            </div>
+            <div class="legend-item li-na">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--na)"></div><span class="legend-name">Không đề cập</span></div>
+                <div class="legend-right"><span class="legend-count">{{ package_stats.counts.na }}</span><span class="legend-pct">{{ package_stats.percentages.na }}%</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shipping chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <span class="chart-icon">🚚</span>
+            <div>
+                <div class="chart-title">Giao hàng</div>
+            </div>
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="shippingChart"></canvas>
+        </div>
+        <div class="legend">
+            <div class="legend-item li-positive">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--positive)"></div><span class="legend-name">Tích cực</span></div>
+                <div class="legend-right"><span class="legend-count">{{ shipping_stats.counts.positive }}</span><span class="legend-pct">{{ shipping_stats.percentages.positive }}%</span></div>
+            </div>
+            <div class="legend-item li-neutral">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--neutral)"></div><span class="legend-name">Trung lập</span></div>
+                <div class="legend-right"><span class="legend-count">{{ shipping_stats.counts.neutral }}</span><span class="legend-pct">{{ shipping_stats.percentages.neutral }}%</span></div>
+            </div>
+            <div class="legend-item li-negative">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--negative)"></div><span class="legend-name">Tiêu cực</span></div>
+                <div class="legend-right"><span class="legend-count">{{ shipping_stats.counts.negative }}</span><span class="legend-pct">{{ shipping_stats.percentages.negative }}%</span></div>
+            </div>
+            <div class="legend-item li-na">
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--na)"></div><span class="legend-name">Không đề cập</span></div>
+                <div class="legend-right"><span class="legend-count">{{ shipping_stats.counts.na }}</span><span class="legend-pct">{{ shipping_stats.percentages.na }}%</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data preview table -->
+<div class="table-section">
+    <div class="table-header">
+        <div>
+            <div class="table-title">📋 Xem trước kết quả gán nhãn</div>
+            <div class="table-sub">Hiển thị tối đa 20 đánh giá đầu tiên</div>
+        </div>
+    </div>
+    <div style="overflow-x:auto">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nội dung đánh giá</th>
+                    <th>⭐ Chất lượng</th>
+                    <th>📦 Đóng gói</th>
+                    <th>🚚 Giao hàng</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in preview_rows %}
+                <tr>
+                    <td style="color:var(--text-muted);white-space:nowrap">{{ forloop.counter }}</td>
+                    <td class="content-cell">{{ row.content }}{% if row.content|length >= 200 %}…{% endif %}</td>
+                    <td><span class="badge badge-{{ row.quality_color }}">{{ row.quality }}</span></td>
+                    <td><span class="badge badge-{{ row.package_color }}">{{ row.package }}</span></td>
+                    <td><span class="badge badge-{{ row.shipping_color }}">{{ row.shipping }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const COLORS = {
+    positive: '#22d3a5',
+    neutral:  '#f59e0b',
+    negative: '#f43f5e',
+    na:       '#64748b',
+};
+const LABELS = ['Tích cực', 'Trung lập', 'Tiêu cực', 'Không đề cập'];
+const BG     = [COLORS.positive, COLORS.neutral, COLORS.negative, COLORS.na];
+
+function makeDonut(id, data) {
+    const ctx = document.getElementById(id).getContext('2d');
+    return new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: LABELS,
+            datasets: [{
+                data: data,
+                backgroundColor: BG.map(c => c + '33'),
+                borderColor: BG,
+                borderWidth: 2,
+                hoverBackgroundColor: BG.map(c => c + '55'),
+                hoverBorderWidth: 3,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1e2130',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1,
+                    titleColor: '#f1f5f9',
+                    bodyColor: '#94a3b8',
+                    callbacks: {
+                        label: ctx => ` ${ctx.label}: ${ctx.raw} (${Math.round(ctx.raw/ctx.dataset.data.reduce((a,b)=>a+b,0)*1000)/10}%)`
+                    }
+                }
+            },
+            animation: { animateRotate: true, duration: 900 }
+        }
+    });
+}
+
+makeDonut('qualityChart',  {{ quality_json }});
+makeDonut('packageChart',  {{ package_json }});
+makeDonut('shippingChart', {{ shipping_json }});
+</script>
+{% endblock %}

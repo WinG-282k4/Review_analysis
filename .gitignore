@@ -1,0 +1,93 @@
+# Virtual Environment
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.venv
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/media
+/static
+*.sqlite3
+*.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.env
+.env.local
+
+# ML Models (quá lớn để commit)
+*.pth
+*.pt
+*.h5
+*.pkl
+*.pickle
+*.joblib
+*.model
+*.weights
+
+# Data files (dữ liệu thô, không cần trong repo)
+*.csv
+*.xlsx
+*.xls
+*.zip
+*.tar.gz
+!.gitkeep
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints
+
+# Test coverage
+.coverage
+htmlcov/
+
+# Node modules (nếu sử dụng Node.js)
+node_modules/
+npm-debug.log
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Project specific
+media/
+staticfiles/
+*.log
+install_log.txt
+nb_dump.txt
+nb_imports.txt
+nb_model.txt

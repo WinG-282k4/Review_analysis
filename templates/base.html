@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Phân Tích Đánh Giá Khách Hàng Theo Các Khía Cạnh{% endblock %}</title>
+    <meta name="description" content="Hệ thống phân tích đánh giá khách hàng theo các khía cạnh bằng AI - Chất lượng, Đóng gói, Giao hàng">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-primary:    #0f1117;
+            --bg-secondary:  #1a1d27;
+            --bg-card:       #1e2130;
+            --bg-card-hover: #242840;
+            --border:        rgba(255,255,255,0.07);
+            --border-glow:   rgba(99,102,241,0.4);
+
+            --accent:        #6366f1;
+            --accent-light:  #818cf8;
+            --accent-glow:   rgba(99,102,241,0.25);
+
+            --positive:      #22d3a5;
+            --positive-bg:   rgba(34,211,165,0.12);
+            --neutral:       #f59e0b;
+            --neutral-bg:    rgba(245,158,11,0.12);
+            --negative:      #f43f5e;
+            --negative-bg:   rgba(244,63,94,0.12);
+            --na:            #64748b;
+            --na-bg:         rgba(100,116,139,0.12);
+
+            --text-primary:   #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted:     #64748b;
+
+            --radius:  12px;
+            --radius-lg: 20px;
+            --shadow:  0 4px 24px rgba(0,0,0,0.4);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(26,29,39,0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            position: sticky; top:0; z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 64px;
+        }
+
+        .navbar-brand {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 1.25rem; font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-light), var(--positive));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+        .navbar-brand .logo-icon {
+            font-size: 1.5rem;
+            -webkit-text-fill-color: initial;
+        }
+
+        .navbar-nav {
+            display: flex; gap: 0.5rem; list-style: none;
+        }
+        .navbar-nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem; font-weight: 500;
+            transition: all 0.2s;
+        }
+        .navbar-nav a:hover, .navbar-nav a.active {
+            color: var(--text-primary);
+            background: var(--bg-card);
+        }
+
+        /* Messages */
+        .messages-container { padding: 1rem 2rem 0; }
+        .alert {
+            padding: 0.875rem 1.25rem;
+            border-radius: var(--radius);
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+            display: flex; align-items: center; gap: 0.5rem;
+            animation: slideIn 0.3s ease;
+        }
+        .alert-success { background: var(--positive-bg); border: 1px solid rgba(34,211,165,0.3); color: var(--positive); }
+        .alert-error   { background: var(--negative-bg); border: 1px solid rgba(244,63,94,0.3);  color: var(--negative); }
+
+        @keyframes slideIn {
+            from { opacity:0; transform: translateY(-10px); }
+            to   { opacity:1; transform: translateY(0); }
+        }
+
+        /* Main */
+        .main-content { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .card:hover { border-color: var(--border-glow); }
+
+        .card-title {
+            font-size: 1rem; font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: 10px;
+            font-size: 0.875rem; font-weight: 600;
+            cursor: pointer; border: none;
+            text-decoration: none; transition: all 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #7c3aed);
+            color: #fff;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--accent-glow); }
+
+        .btn-success {
+            background: var(--positive-bg);
+            color: var(--positive);
+            border: 1px solid rgba(34,211,165,0.3);
+        }
+        .btn-success:hover { background: rgba(34,211,165,0.2); }
+
+        .btn-danger {
+            background: var(--negative-bg);
+            color: var(--negative);
+            border: 1px solid rgba(244,63,94,0.3);
+        }
+        .btn-danger:hover { background: rgba(244,63,94,0.2); }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover { background: var(--bg-card); color: var(--text-primary); }
+
+        /* Label badges */
+        .badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-positive  { background: var(--positive-bg);  color: var(--positive);  border: 1px solid rgba(34,211,165,0.3); }
+        .badge-neutral   { background: var(--neutral-bg);   color: var(--neutral);   border: 1px solid rgba(245,158,11,0.3); }
+        .badge-negative  { background: var(--negative-bg);  color: var(--negative);  border: 1px solid rgba(244,63,94,0.3); }
+        .badge-na        { background: var(--na-bg);         color: var(--na);        border: 1px solid rgba(100,116,139,0.3); }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            margin-top: 3rem;
+        }
+
+        {% block extra_styles %}{% endblock %}
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="navbar-brand">
+            <span class="logo-icon">🤖</span> Phân Tích Đánh Giá
+        </a>
+        <ul class="navbar-nav">
+            <li><a href="/" id="nav-home">🏠 Trang chủ</a></li>
+            <li><a href="/history/" id="nav-history">📋 Lịch sử</a></li>
+        </ul>
+    </nav>
+
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {% if message.tags == 'success' %}✅{% else %}❌{% endif %}
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>🤖 Phân Tích Đánh Giá Khách Hàng Theo Các Khía Cạnh &nbsp;|&nbsp; NLP Project 2024</p>
+    </footer>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
