@@ -210,7 +210,7 @@
                 <div class="legend-right"><span class="legend-count">{{ quality_stats.counts.positive }}</span><span class="legend-pct">{{ quality_stats.percentages.positive }}%</span></div>
             </div>
             <div class="legend-item li-neutral">
-                <div class="legend-item-left"><div class="legend-dot" style="background:var(--neutral)"></div><span class="legend-name">Trung lập</span></div>
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--neutral)"></div><span class="legend-name">Trung bình</span></div>
                 <div class="legend-right"><span class="legend-count">{{ quality_stats.counts.neutral }}</span><span class="legend-pct">{{ quality_stats.percentages.neutral }}%</span></div>
             </div>
             <div class="legend-item li-negative">
@@ -241,7 +241,7 @@
                 <div class="legend-right"><span class="legend-count">{{ package_stats.counts.positive }}</span><span class="legend-pct">{{ package_stats.percentages.positive }}%</span></div>
             </div>
             <div class="legend-item li-neutral">
-                <div class="legend-item-left"><div class="legend-dot" style="background:var(--neutral)"></div><span class="legend-name">Trung lập</span></div>
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--neutral)"></div><span class="legend-name">Trung bình</span></div>
                 <div class="legend-right"><span class="legend-count">{{ package_stats.counts.neutral }}</span><span class="legend-pct">{{ package_stats.percentages.neutral }}%</span></div>
             </div>
             <div class="legend-item li-negative">
@@ -272,7 +272,7 @@
                 <div class="legend-right"><span class="legend-count">{{ shipping_stats.counts.positive }}</span><span class="legend-pct">{{ shipping_stats.percentages.positive }}%</span></div>
             </div>
             <div class="legend-item li-neutral">
-                <div class="legend-item-left"><div class="legend-dot" style="background:var(--neutral)"></div><span class="legend-name">Trung lập</span></div>
+                <div class="legend-item-left"><div class="legend-dot" style="background:var(--neutral)"></div><span class="legend-name">Trung bình</span></div>
                 <div class="legend-right"><span class="legend-count">{{ shipping_stats.counts.neutral }}</span><span class="legend-pct">{{ shipping_stats.percentages.neutral }}%</span></div>
             </div>
             <div class="legend-item li-negative">
@@ -330,7 +330,7 @@ const COLORS = {
     negative: '#f43f5e',
     na:       '#64748b',
 };
-const LABELS = ['Tích cực', 'Trung lập', 'Tiêu cực', 'Không đề cập'];
+const LABELS = ['Tích cực', 'Trung bình', 'Tiêu cực', 'Không đề cập'];
 const BG     = [COLORS.positive, COLORS.neutral, COLORS.negative, COLORS.na];
 
 function makeDonut(id, data) {

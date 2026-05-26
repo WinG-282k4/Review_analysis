@@ -4,7 +4,7 @@ AI Service — PhoBERT Multi-Task ABSA
 Kiến trúc: vinai/phobert-base-v2 + 3 classification heads (quality, package, shipping)
 Tiền xử lý: Unicode → lowercase → teencode → ViTokenizer → clean → stopwords
 Nhãn (PyTorch internal): 0=Không nhắc tới, 1=Tiêu cực, 2=Bình thường, 3=Tích cực
-Nhãn trả về app (khớp 0006_labeled.csv): -1=Không đề cập, 0=Tiêu cực, 1=Trung lập, 2=Tích cực
+Nhãn trả về app (khớp 0006_labeled.csv): -1=Không đề cập, 0=Tiêu cực, 1=Trung bình, 2=Tích cực
 """
 
 import os
@@ -178,7 +178,7 @@ def predict_labels(text: str) -> dict:
 
     Returns:
         dict với keys: quality, package, shipping
-        Values: 2 (tích cực), 1 (trung lập), 0 (tiêu cực), -1 (không đề cập)
+        Values: 2 (tích cực), 1 (trung bình), 0 (tiêu cực), -1 (không đề cập)
     """
     _initialize()
 

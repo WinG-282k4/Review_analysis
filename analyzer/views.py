@@ -13,7 +13,7 @@ from .ai_service import predict_labels
 # Label mapping
 LABEL_MAP = {
     2:  'Tích cực',
-    1:  'Trung lập',
+    1:  'Trung bình',
     0:  'Tiêu cực',
     -1: 'Không đề cập',
 }
